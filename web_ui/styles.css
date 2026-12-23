@@ -1,0 +1,237 @@
+:root {
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  color: #202124;
+  background: #f0f0f0;
+  font-size: 13px;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.app {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 6px;
+  display: grid;
+  gap: 4px;
+}
+
+.page-nav { display: flex; gap: 4px; padding: 0 2px; border-bottom: 1px solid #aaa; }
+.page-tab { padding: 7px 14px; border: 1px solid #aaa; border-bottom: 0; border-radius: 4px 4px 0 0; color: #202124; background: #e4e4e4; text-decoration: none; }
+.page-tab[aria-current="page"] { color: white; border-color: #1565c0; background: #1565c0; }
+.page-view { display: grid; gap: 4px; }
+.page-view[hidden] { display: none; }
+
+.panel {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  background: #f7f7f7;
+}
+
+h1, h2 {
+  margin: 0 0 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.comm-controls, .plc-controls, .automation-row, .button-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+input, select, button {
+  min-height: 27px;
+  font: inherit;
+}
+
+input, select {
+  padding: 3px 5px;
+  border: 1px solid #999;
+  border-radius: 2px;
+  background: white;
+}
+
+select { min-width: 68px; }
+input[type="number"] { width: 58px; }
+
+button {
+  padding: 4px 10px;
+  border: 1px solid #999;
+  border-radius: 3px;
+  color: #202124;
+  background: #eee;
+  cursor: pointer;
+}
+
+button:hover { filter: brightness(.96); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: .55; cursor: default; }
+.small { min-width: 31px; padding: 2px; }
+.connect { min-width: 94px; }
+
+.link { white-space: nowrap; font-weight: 600; }
+.disconnected { color: #777; }
+.online { color: #188038; }
+.offline { color: #c62828; }
+
+.two-column {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.button-row { margin: 5px 0; }
+.button-row button { width: 112px; }
+
+.green { color: white; background: #2e7d32; }
+.gray { color: white; background: #757575; }
+.yellow { background: #f9a825; }
+.blue { color: white; background: #1565c0; }
+.orange { color: white; background: #ef6c00; }
+.red { color: white; background: #c62828; }
+
+.settings {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  align-items: center;
+  max-width: 390px;
+}
+
+.settings label { grid-column: 1; justify-content: flex-end; }
+.settings input { margin-left: auto; }
+.apply-speed { grid-column: 2; grid-row: 1 / span 3; min-width: 112px; }
+.motion-buttons { margin-top: 9px; }
+
+.drive-status dl {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(130px, 1fr);
+  margin: 0;
+  gap: 3px 8px;
+}
+
+.drive-status dt, .drive-status dd { margin: 0; }
+.drive-status dd { font-family: Consolas, monospace; }
+.alarm { color: #c62828; }
+
+.drive-leds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(75px, 1fr));
+  gap: 3px;
+  margin-top: 9px;
+}
+
+.drive-led, .input-bit, .output-bit, .output-led {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #aaa;
+  border-radius: 3px;
+  background: #ddd;
+}
+
+.drive-led { min-height: 23px; padding: 2px; }
+.on { color: white; background: #43a047 !important; }
+.warn { color: white; background: #fb8c00 !important; }
+.fault { color: white; background: #e53935 !important; }
+
+.automation-row { min-height: 34px; }
+.automation-row button { min-width: 106px; }
+.state-label { margin-left: 8px; }
+.state-label strong { display: inline-block; min-width: 150px; font-weight: 500; }
+.outputs-label { margin-left: auto; }
+.output-led { min-width: 65px; min-height: 25px; padding: 2px 6px; }
+
+.inspection-help { margin: 0 0 7px; color: #555; }
+.inspection-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.inspection-controls input[type="file"] { max-width: min(390px, 100%); background: white; }
+.inspection-controls button { min-width: 120px; }
+.pi-camera-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.pi-camera-controls label { flex-wrap: wrap; }
+.pi-camera-controls input { width: min(190px, 65vw); }
+.pi-camera-status { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; color: #555; }
+#inspection-status { color: #555; }
+.inspection-content { display: grid; grid-template-columns: minmax(0, 360px) minmax(220px, 1fr); gap: 12px; margin-top: 10px; align-items: start; }
+#inspection-preview { display: block; max-width: 100%; max-height: 340px; object-fit: contain; border: 1px solid #aaa; background: white; }
+#pi-camera-preview { display: block; max-width: 100%; max-height: 420px; object-fit: contain; border: 1px solid #aaa; background: white; }
+#pi-camera-preview[hidden], #pi-camera-result[hidden] { display: none; }
+#inspection-preview[hidden], #inspection-result[hidden] { display: none; }
+.inspection-result { min-width: 0; padding: 10px; border: 1px solid #aaa; border-radius: 3px; background: white; }
+.inspection-prediction { display: block; margin-bottom: 10px; font-size: 15px; }
+.inspection-ok { color: #188038; }
+.inspection-not-ok { color: #b3261e; }
+.inspection-unknown { color: #8a5a00; }
+.inspection-scores { display: grid; gap: 7px; }
+.inspection-score { display: grid; grid-template-columns: minmax(85px, 120px) 1fr 52px; gap: 8px; align-items: center; }
+.inspection-score progress { width: 100%; height: 13px; accent-color: #1565c0; }
+.inspection-confidence { text-align: right; font-family: Consolas, monospace; }
+
+.plc-controls { gap: 5px; }
+.plc-controls select { min-width: 61px; }
+.plc-controls label:first-child select { min-width: 78px; }
+.plc-controls #plc-mode { min-width: 89px; }
+.plc-controls input { width: 50px; }
+.auto-button { min-width: 122px; margin-left: auto; }
+
+.plc-io {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 4px 3px;
+  align-items: center;
+  margin-top: 7px;
+}
+
+.io-label { line-height: 1.2; }
+.io-bits {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(48px, 1fr));
+  gap: 3px;
+}
+
+.input-bit, .output-bit {
+  min-height: 34px;
+  padding: 2px;
+  white-space: pre-line;
+  line-height: 1.15;
+}
+
+.output-bit { cursor: pointer; }
+.output-bit:disabled { cursor: default; }
+
+.log-panel h2 { margin-bottom: 4px; }
+#notice { min-height: 18px; color: #b3261e; }
+#log {
+  display: block;
+  width: 100%;
+  height: 145px;
+  resize: vertical;
+  padding: 5px;
+  border: 1px solid #aaa;
+  background: white;
+  color: #202124;
+  font: 12px Consolas, monospace;
+}
+
+@media (max-width: 760px) {
+  .two-column { grid-template-columns: 1fr; }
+  .inspection-content { grid-template-columns: 1fr; }
+  .pi-camera-controls label { width: 100%; justify-content: space-between; }
+  .pi-camera-controls input { flex: 1; min-width: 130px; }
+  .outputs-label { margin-left: 0; }
+  .plc-controls { align-items: flex-end; }
+  .auto-button { margin-left: 0; }
+  .plc-io { grid-template-columns: 58px 1fr; }
+  .io-bits { grid-template-columns: repeat(4, minmax(48px, 1fr)); }
+}

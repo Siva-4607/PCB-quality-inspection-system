@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Melcon - M54S Servo + DVP-12SE PLC Controller</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <nav class="page-nav" aria-label="Main navigation">
+      <a class="page-tab" href="#automation" data-page-tab="automation" aria-current="page">Automation</a>
+      <a class="page-tab" href="#visual-inspection" data-page-tab="visual-inspection">Visual Inspection</a>
+    </nav>
+    <div id="notice" role="status" aria-live="polite"></div>
+
+    <div id="automation-page" class="page-view">
+    <header class="comm panel">
+      <h1>Communication (Modbus RTU)</h1>
+      <div class="comm-controls">
+        <label>Port<select id="drive-port"></select></label>
+        <button id="refresh-ports" class="small" title="Refresh ports">↻</button>
+        <label>Baud<select id="drive-baud">
+          <option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option>
+        </select></label>
+        <label>Stop bits<select id="drive-stop"><option selected>1</option><option>2</option></select></label>
+        <label>Slave ID<input id="drive-sid" type="number" min="1" max="31" value="1"></label>
+        <button id="drive-connect" class="connect">Connect</button>
+        <span id="drive-link" class="link disconnected">● Disconnected</span>
+      </div>
+    </header>
+
+    <section class="two-column">
+      <section class="panel">
+        <h2>Servo &amp; Motion</h2>
+        <div class="button-row">
+          <button data-command="ME" class="green">SERVO ON</button>
+          <button data-command="MD" class="gray">SERVO OFF</button>
+          <button data-command="AX" class="yellow">ALARM RESET</button>
+        </div>
+        <div class="settings">
+          <label>Accel (rps/s)<input id="ja" type="number" step="any" value="100"></label>
+          <label>Decel (rps/s)<input id="jl" type="number" step="any" value="100"></label>
+          <label>Speed (rps, - = rev)<input id="js" type="number" step="any" value="-4"></label>
+          <button id="apply-speed" class="apply-speed">APPLY SPEED</button>
+        </div>
+        <div class="button-row motion-buttons">
+          <button id="jog-start" class="blue">START</button>
+          <button data-command="SJ" class="orange">STOP</button>
+          <button data-command="SK" class="red">E-STOP</button>
+        </div>
+      </section>
+
+      <section class="panel drive-status">
+        <h2>Drive Status</h2>
+        <dl>
+          <dt>Alarm code</dt><dd id="drive-alarm">-</dd>
+          <dt>Status code</dt><dd id="drive-status">-</dd>
+          <dt>Position (pulses)</dt><dd id="drive-pos">-</dd>
+          <dt>Speed (rps)</dt><dd id="drive-vel">-</dd>
+          <dt>Drive temp (°C)</dt><dd id="drive-temp">-</dd>
+          <dt>DC bus (V)</dt><dd id="drive-bus">-</dd>
+          <dt>Inputs</dt><dd id="drive-di">-</dd>
+          <dt>Outputs</dt><dd id="drive-do">-</dd>
+        </dl>
+        <div id="drive-leds" class="drive-leds"></div>
+      </section>
+    </section>
+
+    <section class="panel automation">
+      <h2>IC Feeding + Feeding + Assembly Automation</h2>
+      <div class="automation-row">
+        <button id="automation-start" class="blue">START AUTOMATION</button>
+        <button id="automation-stop" class="orange">STOP</button>
+        <span class="state-label">State: <strong id="automation-state">Idle</strong></span>
+        <span class="outputs-label">Outputs:</span>
+        <span id="y20-led" class="output-led">Y20 OFF</span>
+        <span id="y21-led" class="output-led">Y21 OFF</span>
+        <span id="y22-led" class="output-led">Y22 OFF</span>
+        <span id="y23-led" class="output-led">Y23 OFF</span>
+        <span id="y24-led" class="output-led">Y24 OFF</span>
+      </div>
+      <p class="inspection-help">Assembly: X2 stops the conveyor and pulses Y21 for 2 seconds. Four seconds after the X2 trigger, Y22 turns OFF and the conveyor restarts. X2 is sampled every 50 ms on a best-effort basis; shorter pulses may be missed.</p>
+    </section>
+
+    <section class="panel rejection-automation">
+      <h2>Rejection Automation</h2>
+      <p class="inspection-help">While live inspection is running, a fresh NOT OKAY camera result followed by an X3 rising edge pulses Y26 for 2 seconds. Each result is used once; keep one component in transit at a time.</p>
+      <div class="automation-row">
+        <span>Camera verdict: <strong id="rejection-verdict">No fresh camera verdict</strong></span>
+        <span class="outputs-label">Reject output:</span>
+        <span id="y26-led" class="output-led">Y26 OFF</span>
+      </div>
+    </section>
+
+    <section class="panel plc">
+      <h2>PLC DVP-12SE (RS-485 Modbus RTU, COM2) - AUTO program I/O</h2>
+      <div class="plc-controls">
+        <label>Port<select id="plc-port"></select></label>
+        <label>Mode<select id="plc-mode"><option selected>ASCII 7E1</option><option>RTU 8-bit</option></select></label>
+        <label>Baud<select id="plc-baud">
+          <option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option>
+        </select></label>
+        <label>Parity<select id="plc-parity"><option selected>E</option><option>N</option><option>O</option></select></label>
+        <label>Stop<select id="plc-stop"><option selected>1</option><option>2</option></select></label>
+        <label>Station<input id="plc-unit" type="number" min="1" max="254" value="1"></label>
+        <button id="plc-connect" class="connect">Connect PLC</button>
+        <span id="plc-link" class="link disconnected">● Disconnected</span>
+        <button id="plc-auto" class="auto-button">AUTO (M20) OFF</button>
+      </div>
+      <div class="plc-io">
+        <div class="io-label">Inputs<br>X / M</div>
+        <div id="plc-inputs" class="io-bits"></div>
+        <div class="io-label">Outputs<br>(click)</div>
+        <div id="plc-outputs" class="io-bits"></div>
+      </div>
+    </section>
+
+    <section class="panel log-panel">
+      <h2>Log</h2>
+      <textarea id="log" readonly aria-label="Application log"></textarea>
+    </section>
+    </div>
+
+    <div id="inspection-page" class="page-view" hidden>
+    <section class="panel inspection">
+      <h2>Raspberry Pi Camera</h2>
+      <p class="inspection-help">Capture uses SSH on port 22; no separate Pi camera service is required. Frames are checked by the local YOLO detector at about 1 frame per second and are not saved. Live inspection continues across the Automation and Visual Inspection pages. Connect once with Windows OpenSSH first to verify and trust the Pi host key.</p>
+      <div class="pi-camera-controls">
+        <label>Pi IP<input id="pi-camera-host" type="text" placeholder="192.168.x.x" autocomplete="off"></label>
+        <label>SSH username<input id="pi-camera-username" type="text" placeholder="pi" autocomplete="username"></label>
+        <label>SSH password<input id="pi-camera-password" type="password" autocomplete="new-password"></label>
+        <button id="pi-camera-connect" class="connect">Connect Camera</button>
+        <button id="pi-camera-disconnect" disabled>Disconnect Camera</button>
+        <button id="pi-live-start" class="blue" disabled>Start Live Inspection</button>
+        <button id="pi-live-stop" disabled>Stop Live Inspection</button>
+      </div>
+      <div class="pi-camera-status">
+        <span id="pi-camera-status" role="status" aria-live="polite">Camera not connected.</span>
+        <span id="pi-live-status" role="status" aria-live="polite">Live inspection stopped.</span>
+      </div>
+      <div class="inspection-content">
+        <img id="pi-camera-preview" alt="Latest Raspberry Pi camera frame" hidden>
+        <div id="pi-camera-result" class="inspection-result" aria-live="polite" hidden>
+          <strong id="pi-camera-prediction" class="inspection-prediction"></strong>
+          <div id="pi-camera-scores" class="inspection-scores"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel inspection">
+      <h2>Visual Inspection</h2>
+      <p class="inspection-help">Local PCB detection using the trained YOLO model (`not ok` / `ok`). Detected boxes are drawn on the preview. No detection is shown as NO PCB DETECTED and does not replace the previous verdict before its 3-second expiry.</p>
+      <div class="inspection-controls">
+        <label>Image<input id="inspection-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label>
+        <button id="inspection-run" class="blue" disabled>INSPECT IMAGE</button>
+        <span id="inspection-status" role="status" aria-live="polite">Choose a JPEG, PNG, or WebP image.</span>
+      </div>
+      <div class="inspection-content">
+        <img id="inspection-preview" alt="Selected image preview" hidden>
+        <div id="inspection-result" class="inspection-result" aria-live="polite" hidden>
+          <strong id="inspection-prediction" class="inspection-prediction"></strong>
+          <div id="inspection-scores" class="inspection-scores"></div>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+</body>
+</html>
